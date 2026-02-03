@@ -1,0 +1,159 @@
+%%html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Absensi Siswa Senin-Jumat</title>
+  <style>
+    body { font-family: Arial; background: #f4f6f8; padding: 20px; }
+    .card { background: white; padding: 20px; max-width: 700px; margin: auto; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    input, select, button { width: 100%; padding: 10px; margin-top: 10px; box-sizing: border-box; }
+    button { background: #28a745; color: white; border: none; cursor: pointer; font-size: 16px; }
+    table { margin-top: 20px; width: 100%; border-collapse: collapse; }
+    table, th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #007bff; color: white; }
+    #absensi-form { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>🔒 Login Admin/Guru</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<div class="card" id="absensi-form">
+  <h2>📋 Absensi Siswa Senin–Jumat</h2>
+
+  <input type="text" id="nama" placeholder="Nama Siswa">
+
+  <select id="hari">
+    <option>Senin</option>
+    <option>Selasa</option>
+    <option>Rabu</option>
+    <option>Kamis</option>
+    <option>Jumat</option>
+  </select>
+
+  <select id="status">
+    <option>Hadir</option>
+    <option>Izin</option>
+    <option>Sakit</option>
+    <option>Alpha</option>
+  </select>
+
+  <button onclick="simpan()">Simpan Absensi</button>
+  <button onclick="tampilkanRekap()">Tampilkan Rekap</button>
+
+  <table id="tabel">
+    <tr>
+      <th>No</th>
+      <th>Nama</th>
+      <th>Hari</th>
+      <th>Status</th>
+    </tr>
+  </table>
+
+  <h3>📊 Rekap Absensi Per Siswa (Senin–Jumat)</h3>
+  <table id="rekap-tabel">
+    <tr>
+      <th>Nama</th>
+      <th>Senin</th>
+      <th>Selasa</th>
+      <th>Rabu</th>
+      <th>Kamis</th>
+      <th>Jumat</th>
+      <th>Hadir</th>
+      <th>Sakit</th>
+      <th>Izin</th>
+      <th>Alpha</th>
+    </tr>
+  </table>
+</div>
+
+<script>
+const users = { admin: "1234", guru1: "abcd" };
+let loggedIn = false;
+
+// Data absensi: {nama: {Senin:'Hadir', Selasa:'Sakit', ...}}
+let absensiData = {};
+
+function login() {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  if(users[username] && users[username] === password){
+    alert("Login berhasil!");
+    loggedIn = true;
+    document.getElementById("absensi-form").style.display = "block";
+  } else {
+    alert("Login gagal!");
+  }
+}
+
+function simpan() {
+  if(!loggedIn) return alert("Silakan login terlebih dahulu!");
+
+  const nama = document.getElementById("nama").value.trim();
+  const hari = document.getElementById("hari").value;
+  const status = document.getElementById("status").value;
+
+  if(!nama) return alert("Nama tidak boleh kosong!");
+
+  if(!absensiData[nama]) {
+    absensiData[nama] = {};
+  }
+  absensiData[nama][hari] = status;
+
+  tampilkanTabel();
+  document.getElementById("nama").value = "";
+  tampilkanRekap();
+}
+
+function tampilkanTabel() {
+  const tabel = document.getElementById("tabel");
+  tabel.innerHTML = "<tr><th>No</th><th>Nama</th><th>Hari</th><th>Status</th></tr>";
+
+  let no = 1;
+  for(let nama in absensiData) {
+    for(let hari in absensiData[nama]) {
+      const row = tabel.insertRow();
+      row.insertCell(0).innerHTML = no++;
+      row.insertCell(1).innerHTML = nama;
+      row.insertCell(2).innerHTML = hari;
+      row.insertCell(3).innerHTML = absensiData[nama][hari];
+    }
+  }
+}
+
+function tampilkanRekap() {
+  const hariList = ["Senin","Selasa","Rabu","Kamis","Jumat"];
+  const rekapTabel = document.getElementById("rekap-tabel");
+
+  // Reset tabel
+  rekapTabel.innerHTML = "<tr><th>Nama</th><th>Senin</th><th>Selasa</th><th>Rabu</th><th>Kamis</th><th>Jumat</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpha</th></tr>";
+
+  for(let nama in absensiData) {
+    const row = rekapTabel.insertRow();
+    row.insertCell(0).innerHTML = nama;
+
+    let hitung = {Hadir:0, Sakit:0, Izin:0, Alpha:0};
+
+    // tampilkan per hari
+    hariList.forEach((h, i)=>{
+      const status = absensiData[nama][h] || "-";
+      row.insertCell(i+1).innerHTML = status;
+      if(status !== "-") hitung[status]++;
+    });
+
+    row.insertCell(6).innerHTML = hitung.Hadir;
+    row.insertCell(7).innerHTML = hitung.Sakit;
+    row.insertCell(8).innerHTML = hitung.Izin;
+    row.insertCell(9).innerHTML = hitung.Alpha;
+  }
+}
+</script>
+
+</body>
+</html>
